@@ -4,11 +4,11 @@ const q=new URLSearchParams(location.search),modo=q.get('modo')||'normal',anchos
 let fs=[];
 (async()=>{
  let doc=null;
- if(modo==='quieto'){const [h,c,m,e]=await Promise.all(['index.html','styles.css','main.js','escenas.js'].map(f=>fetch(f).then(r=>r.text())));
+ if(modo!=='normal'){const [h,c,m,e]=await Promise.all(['index.html','styles.css','main.js','escenas.js'].map(f=>fetch(f).then(r=>r.text())));
   const css=c.replaceAll('(prefers-reduced-motion: no-preference)','(max-width: 1px)').replaceAll('(prefers-reduced-motion: reduce)','(min-width: 1px)').replaceAll("url('public/","url('"+location.origin+"/public/");
   const pone='<base href="'+location.origin+'/"><script>const mm=matchMedia.bind(window);window.matchMedia=(q)=>/reduced-motion: reduce/.test(q)?{matches:true,addEventListener(){}}:/no-preference/.test(q)?{matches:false,addEventListener(){}}:mm(q)<\/script>';
   doc=h.replace('<head>','<head>'+pone).replace(/<link[^>]*styles\.css[^>]*>/,()=>'<style>'+css+'</style>');}
- for(const w of anchos){const f=document.createElement('iframe');f.style.width=w+'px';f.ariaHidden='true';if(modo==='sinjs')f.setAttribute('sandbox','allow-same-origin');if(doc)f.srcdoc=doc;else f.src='index.html'+(sem?'?semilla='+sem:'');document.body.append(f);fs.push(f)}
+ const modos=modo==='mixto'?['quieto','sinjs','normal']:[modo,modo,modo];let i=0;for(const w of anchos){const mo=modos[i++];const f=document.createElement('iframe');f.style.width=w+'px';f.ariaHidden='true';f.inert=true;if(mo==='sinjs')f.setAttribute('sandbox','allow-same-origin');if(mo==='quieto')f.srcdoc=doc;else f.src='index.html'+(sem?'?semilla='+sem:'');document.body.append(f);fs.push(f)}
 })();
 addEventListener('keydown',(e)=>{const p={PageDown:.86,PageUp:-.86,ArrowDown:.3}[e.key];if(!p)return;e.preventDefault();fs.forEach(f=>{const w=f.contentWindow;w.scrollTo({top:w.scrollY+innerHeight*p,behavior:'instant'})});setTimeout(()=>{document.title=fs.map(f=>f.contentDocument.documentElement.scrollWidth+'/'+f.contentWindow.innerWidth).join(' ')},50)});
 </script></body></html>
