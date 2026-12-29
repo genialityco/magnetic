@@ -1,151 +1,60 @@
-// nav scroll state
-const nav = document.getElementById('nav');
-addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20));
+/** Encabezado, textos que aparecen, avance de cada sección, videos y medición. */
+import './escenas.js';
+const raiz = document.documentElement, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// reveal on scroll
-const io = new IntersectionObserver((es) => { es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }) }, { threshold: 0.12 });
-document.querySelectorAll('.reveal,.stagger').forEach(el => io.observe(el));
-
-// hero stagger immediately
-addEventListener('load', () => document.getElementById('hero-copy').classList.add('in'));
-document.getElementById('hero-copy').classList.add('in');
-
-// count-up metrics
-const fmt = n => n >= 1000 ? n.toLocaleString('es-CO') : n;
-const mio = new IntersectionObserver((es) => {
-  es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.querySelectorAll('.num').forEach(el => {
-      const to = +el.dataset.to, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
-      let cur = 0; const step = to / 45;
-      const tick = () => { cur += step; if (cur >= to) { el.textContent = pre + fmt(to) + suf; } else { el.textContent = pre + fmt(Math.floor(cur)) + suf; requestAnimationFrame(tick); } };
-      tick();
-    });
-    mio.unobserve(e.target);
-  });
-}, { threshold: 0.4 });
-mio.observe(document.getElementById('metrics'));
-
-// role tabs
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
-  t.classList.add('active');
-  document.querySelector(`.panel[data-panel="${t.dataset.tab}"]`).classList.add('active');
-}));
-
-// === GA4 TRACKING ===
-function gaEvent(name, params) { if (typeof gtag !== 'undefined') gtag('event', name, params); }
-function gaLocation(el) {
-  if (el.closest('nav')) return 'nav';
-  const s = el.closest('section[id]');
-  return s ? s.id : 'page';
-}
-
-// CTA y WhatsApp clicks
-document.querySelectorAll('a.btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const loc = gaLocation(btn);
-    const label = btn.textContent.trim().replace(/→/g, '').trim();
-    gaEvent('cta_click', { button_text: label, location: loc });
-    if (btn.classList.contains('btn-wa')) gaEvent('whatsapp_click', { location: loc });
-  });
-});
-
-// Tab de roles
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  gaEvent('tab_view', { tab: t.dataset.tab, tab_label: t.textContent.trim() });
-}));
-
-// FAQ — qué preguntas abren
-document.querySelectorAll('details.faq').forEach(faq => {
-  faq.addEventListener('toggle', () => {
-    if (faq.open) {
-      const q = faq.querySelector('summary')?.childNodes[0]?.textContent?.trim();
-      gaEvent('faq_open', { question: q });
-    }
-  });
-});
-
-// Secciones: virtual pageview + evento section_view
-const _sectionMeta = {
-  'hero': { path: '/', title: 'Magnetic — Inicio' },
-  'problema': { path: '/#problema', title: 'Magnetic — El problema' },
-  'solucion': { path: '/#solucion', title: 'Magnetic — Solución' },
-  'roles': { path: '/#roles', title: 'Magnetic — Para tu rol' },
-  'planes': { path: '/#planes', title: 'Magnetic — Planes' },
-  'faq': { path: '/#faq', title: 'Magnetic — FAQ' },
-  'final': { path: '/#contacto', title: 'Magnetic — Agenda una demo' },
+/* 1. Encabezado y menú */
+const cabeza = document.querySelector('[data-cabeza]');
+let antes = 0;
+const alBajar = () => { const y = scrollY; cabeza.classList.toggle('bajo', y > 30); cabeza.classList.toggle('oculta', y > 500 && y > antes && !raiz.classList.contains('menu-abierto')); antes = y; };
+addEventListener('scroll', alBajar, { passive: true }); alBajar();
+const boton = document.querySelector('[data-menu-boton]'), panel = document.querySelector('[data-menu]');
+const fuera = [document.querySelector('main'), document.querySelector('footer')];
+const abrir = (si) => {
+  boton.setAttribute('aria-expanded', String(si)); boton.querySelector('.solo-lector').textContent = si ? 'Cerrar el menú' : 'Abrir el menú';
+  raiz.classList.toggle('menu-abierto', si); panel.hidden = !si; fuera.forEach((e) => { e.inert = si; });
 };
-const _sio = new IntersectionObserver((es) => {
-  es.forEach(e => {
-    if (e.isIntersecting) {
-      const meta = _sectionMeta[e.target.id];
-      gaEvent('section_view', { section_id: e.target.id });
-      if (meta) {
-        gtag('event', 'page_view', {
-          page_path: meta.path,
-          page_title: meta.title,
-          page_location: location.origin + meta.path,
-        });
-        history.replaceState(null, '', meta.path);
-      }
-      _sio.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.4 });
-document.querySelectorAll('section[id]').forEach(s => _sio.observe(s));
+boton.addEventListener('click', () => abrir(panel.hidden));
+panel.addEventListener('click', (e) => { if (e.target.closest('a')) abrir(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { abrir(false); boton.focus(); } });
+matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches && !panel.hidden) abrir(false); });
 
-// Redes sociales: WhatsApp flotante, LinkedIn, Instagram
-document.querySelectorAll('[data-social]').forEach(link => {
-  link.addEventListener('click', () => {
-    gaEvent('social_click', {
-      platform: link.dataset.social,
-      location: link.id === 'wa-float' ? 'floating_button' : gaLocation(link),
-      link_url: link.href
-    });
-  });
+/* 2. Cada palabra sube desde detrás de una línea. El lector de pantalla oye la frase completa. */
+const lector = (t) => Object.assign(document.createElement('span'), { className: 'solo-lector', textContent: t });
+if (!quieto) document.querySelectorAll('[data-palabras]').forEach((el) => {
+  const texto = el.textContent.trim().replace(/\s+/g, ' '), vista = document.createElement('span');
+  vista.setAttribute('aria-hidden', 'true');
+  texto.split(' ').forEach((p, i) => { const c = Object.assign(document.createElement('span'), { className: 'palabra' }), d = Object.assign(document.createElement('span'), { textContent: p }); d.style.setProperty('--i', i); c.append(d); vista.append(c, ' '); });
+  el.replaceChildren(lector(texto), vista);
+});
+const ver = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { e.target.classList.add('visto'); ver.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' });
+document.querySelectorAll('[data-palabras], [data-ver], [data-charla]').forEach((el) => ver.observe(el));
+
+/* 3. Videos: nada se descarga hasta que la persona les da reproducir */
+document.querySelectorAll('[data-ver-video]').forEach((b) => {
+  const v = b.parentElement.querySelector('video');
+  b.addEventListener('click', () => { document.querySelectorAll('video').forEach((o) => { if (o !== v) o.pause(); }); v.controls = true; b.parentElement.classList.add('suena'); v.play(); v.focus(); });
+  v.addEventListener('play', () => medir('video_play', { video_title: v.dataset.videoTitle, location: 'videos' }), { once: true });
+  v.addEventListener('ended', () => medir('video_complete', { video_title: v.dataset.videoTitle }), { once: true });
 });
 
-// Videos "Magnetic en acción": preview automático de 5s + CTA a Instagram
-const PREVIEW_SECONDS = 5;
-document.querySelectorAll('.vid-player').forEach(video => {
-  const title = video.dataset.videoTitle || 'video';
-  const media = video.closest('.vid-media');
-  let ended = false, played = false;
-  const track = (name, extra) => gaEvent(name, Object.assign({ video_title: title, location: gaLocation(video) }, extra));
-  const finishPreview = () => {
-    if (ended) return;
-    ended = true;
-    video.pause();
-    if (media) media.classList.add('is-ended');
-    track('video_preview_end');
-  };
-  video.addEventListener('timeupdate', () => {
-    if (video.currentTime >= PREVIEW_SECONDS) finishPreview();
-  });
-  video.addEventListener('ended', finishPreview);
-  // Reproduce el preview solo cuando la card entra en pantalla (ahorra datos)
-  const _vio = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting && !ended) {
-        video.play().then(() => {
-          if (!played) { played = true; track('video_play'); }
-        }).catch(() => { });
-        _vio.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.5 });
-  _vio.observe(video);
-});
+/* 4. Medición: los mismos eventos y las mismas secciones de siempre */
+function medir(nombre, datos) { if (typeof gtag !== 'undefined' && !window.esPrueba) gtag('event', nombre, datos); }
+const lugar = (el) => (el.closest('header, .menu') ? 'nav' : el.closest('section[id]')?.id ?? 'page');
+document.querySelectorAll('a.boton').forEach((b) => b.addEventListener('click', () => {
+  medir('cta_click', { button_text: b.textContent.trim(), location: lugar(b) });
+  if (b.hasAttribute('data-wa')) medir('whatsapp_click', { location: lugar(b) });
+}));
+document.querySelectorAll('[data-social]').forEach((a) => a.addEventListener('click', () => medir('social_click', { platform: a.dataset.social, location: a.id === 'wa-float' ? 'floating_button' : lugar(a), link_url: a.href })));
+document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) medir('faq_open', { question: d.querySelector('summary').textContent.trim() }); }));
+const titulos = { problema: 'El punto de partida', casos: 'Casos', solucion: 'Cómo se vive', formas: 'Formas de encontrarse', whatsapp: 'En WhatsApp', roles: 'Para quién', videos: 'Videos', faq: 'Preguntas', final: 'Hablemos' };
+const mira = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) {
+  const id = e.target.id; mira.unobserve(e.target); medir('section_view', { section_id: id });
+  if (titulos[id]) medir('page_view', { page_path: `/#${id}`, page_title: `Magnetic · ${titulos[id]}`, page_location: `${location.origin}/#${id}` });
+} }, { rootMargin: '-45% 0px -45% 0px' });
+document.querySelectorAll('section[id]').forEach((s) => mira.observe(s));
+const hondo = new Set();
+addEventListener('scroll', () => { const total = document.body.scrollHeight - innerHeight; if (total <= 0) return; const v = Math.round(scrollY / total * 100); for (const d of [25, 50, 75, 100]) if (v >= d && !hondo.has(d)) { hondo.add(d); medir('scroll_depth', { depth: d }); } }, { passive: true });
 
-// Profundidad de scroll: 25 / 50 / 75 / 100 %
-const _sd = new Set();
-addEventListener('scroll', () => {
-  const total = document.body.scrollHeight - innerHeight;
-  if (total <= 0) return;
-  const pct = Math.round(scrollY / total * 100);
-  [25, 50, 75, 100].forEach(d => {
-    if (pct >= d && !_sd.has(d)) { _sd.add(d); gaEvent('scroll_depth', { depth: d }); }
-  });
-}, { passive: true });
+/* Un enlace a #planes abre la pregunta del precio */
+const irA = () => { const d = document.querySelector(location.hash || '#_'); if (d?.tagName === 'DETAILS') d.open = true; };
+addEventListener('hashchange', irA); irA();
