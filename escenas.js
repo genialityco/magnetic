@@ -9,7 +9,11 @@ const sale = (t) => 1 - Math.pow(1 - entre(t), 3);
 const n1 = (v) => Math.round(v * 10) / 10;
 const crearAzar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Los tramos de una curva suave que pasa por todos los puntos */
-const tramosDe = (p, cuida) => p.slice(0, -1).map((b, i) => { const a = p[i - 1] ?? b, c = p[i + 1], e = p[i + 2] ?? c, x = (v) => (cuida ? entre(v, Math.min(b[0], c[0]) - 8, Math.max(b[0], c[0]) + 8) : v); return `C${n1(x(b[0] + (c[0] - a[0]) / 6))} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(x(c[0] - (e[0] - b[0]) / 6))} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`; });
+const tramosDe = (p, cuida) => {
+  /* con `cuida`, la curva nunca se sale de lado a lado entre dos puntos */
+  const m = p.map((b, i) => { const a = p[i - 1] ?? b, c = p[i + 1] ?? b, k = [(c[0] - a[0]) / 6, (c[1] - a[1]) / 6]; if (cuida && i && i < p.length - 1) { const d = b[0] - a[0], e = c[0] - b[0]; k[0] = d * e <= 0 ? 0 : Math.sign(d) * Math.min(Math.abs(k[0]), Math.abs(d), Math.abs(e)); } return k; });
+  return p.slice(0, -1).map((b, i) => { const c = p[i + 1]; return `C${n1(b[0] + m[i][0])} ${n1(b[1] + m[i][1])} ${n1(c[0] - m[i + 1][0])} ${n1(c[1] - m[i + 1][1])} ${n1(c[0])} ${n1(c[1])}`; });
+};
 const curva = (p) => `M${n1(p[0][0])} ${n1(p[0][1])}${tramosDe(p).join('')}`;
 const lienzoListo = (l) => { const dpr = Math.min(devicePixelRatio || 1, 2), W = l.clientWidth, H = l.clientHeight, c = l.getContext('2d'); l.width = W * dpr; l.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, W, H, dpr }; };
 const zonasDe = (marco, l, m = 14) => { const r = l.getBoundingClientRect(); return [...marco.querySelectorAll('[data-despejar]')].map((e) => e.getBoundingClientRect()).map((t) => [t.left - r.left - m, t.top - r.top - m, t.right - r.left + m, t.bottom - r.top + m]); };
@@ -183,9 +187,9 @@ document.querySelectorAll('[data-hilos]').forEach((l) => {
       if (enciende) { c.fillStyle = '#fff6e6'; c.beginPath(); c.arc(x - dx, y - dy, 1.5, 0, 6.29); c.arc(x + dx, y + dy, 1.5, 0, 6.29); c.fill(); }
     } };
     if (!animar) { lote(total); cifra.textContent = formato.format(total); return; }
-    const t0 = performance.now(), da = (t) => { const meta = Math.round(total * sale((t - t0) / 2800)); lote(meta - i); cifra.textContent = formato.format(i); if (i < total) cq = requestAnimationFrame(da); };
+    const t0 = performance.now(), da = (t) => { const meta = Math.round(total * sale((t - t0) / 1900)); lote(meta - i); if (i) cifra.textContent = formato.format(i); if (i < total) cq = requestAnimationFrame(da); };
     cq = requestAnimationFrame(da);
-    setTimeout(() => { if (i < total) { cancelAnimationFrame(cq); lote(total); cifra.textContent = formato.format(total); } }, 4200);
+    setTimeout(() => { if (i < total) { cancelAnimationFrame(cq); lote(total); cifra.textContent = formato.format(total); } }, 2400);
   };
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); hecho = true; pintar(!quieto); } }, { rootMargin: '0px 0px -25% 0px' }).observe(marco);
   new ResizeObserver(() => { if (hecho && Math.abs(l.clientWidth - ancho) > 2) pintar(false); }).observe(l);
@@ -208,7 +212,7 @@ const hilo = (() => {
     let P = [...main.querySelectorAll('.paso')].map((e, i) => { const r = e.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, i, corte: 'corte' in e.dataset, salta: 'salta' in e.dataset, fin: 'fin' in e.dataset, claro: !!e.closest('.quien') }; });
     /* la sección fija se mide por su caja completa, no por donde esté pegada */
     P.sort((a, b) => (a.fin - b.fin) || (Math.abs(a.y - b.y) < 2 ? a.i - b.i : a.y - b.y));
-    P = [{ x: x0, y: y0 - 2 }, ...P];
+    P = [{ x: x0, y: y0 - 2 }, { x: x0, y: y0 + 40 }, ...P];
     svg.replaceChildren(); S = []; alto = m.height;
     svg.setAttribute('viewBox', `0 0 ${n1(m.width)} ${n1(m.height)}`); svg.setAttribute('preserveAspectRatio', 'none');
     let grupo = [];
