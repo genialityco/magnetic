@@ -463,3 +463,5 @@ details p { padding: 0 50px 26px 0; color: var(--texto); max-width: 60ch; font-s
 }
 .solo-movil { display: none !important; }
 @media (max-width: 899px) { .solo-movil { display: block !important; } .solo-ancho { display: none !important; } }
+
+.no-js .cabeza { position: absolute; }
