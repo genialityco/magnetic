@@ -72,7 +72,7 @@ section { position: relative; }
 .grano { position: relative; }
 .grano::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('public/img/grano.webp') 0 0 / 220px; }
 /* el grano entra y sale poco a poco, para que no se note dónde empieza cada sección */
-:is(.quien, .videos, .feria-pie).grano::before { mask-image: linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent); }
+:is(.quien, .videos, .feria-pie, .vive).grano::before { mask-image: linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent); }
 .rocio { position: absolute; aspect-ratio: 1; pointer-events: none; --rocio: var(--naranja); background: radial-gradient(closest-side, var(--rocio), color-mix(in srgb, var(--rocio) 62%, transparent) 42%, color-mix(in srgb, var(--rocio) 18%, transparent) 72%, transparent); }
 .rocio canvas { width: 100%; height: 100%; }
 .borde { position: absolute; z-index: 1; left: 0; bottom: calc(100% - 1px); width: 100%; height: 60px; pointer-events: none; fill: currentColor; }
@@ -83,7 +83,7 @@ section { position: relative; }
 .hilo .punta { fill: #fff6e6; }
 .hilo .halo { fill: #ffc37a; opacity: 0.35; }
 .hilo.descansa :is(.punta, .halo) { opacity: 0; transition: opacity 0.4s; }
-@media (max-width: 899px) { .hilo path { stroke-width: 4.5; } }
+@media (max-width: 899px) { .hilo path { stroke-width: 4; } }
 .paso { position: absolute; width: 0; height: 0; left: var(--xm, 3%); top: var(--ym, 50%); }
 @media (min-width: 900px) { .paso { left: var(--x, 3%); top: var(--y, 50%); } }
 .no-js main::after { content: ''; position: absolute; z-index: 2; left: 9px; top: 100vh; bottom: 60vh; width: 5px; border-radius: 5px; background: var(--naranja); }
@@ -152,7 +152,10 @@ html.menu-abierto { overflow: hidden; }
 .espejo .rocio--nudo { left: auto; right: 6%; }
 .espejo .rocio--el { right: auto; left: -4%; }
 @media (max-width: 899px) {
-  .escenario { align-content: start; gap: 26px; padding-bottom: 96px; }
+  .escenario { align-content: start; gap: 54px; padding-bottom: 80px; }
+  .rocio--nudo { left: 21%; top: -7vw; } .espejo .rocio--nudo { right: 21%; }
+  .rocio--el { right: -3%; top: 1vw; } .espejo .rocio--el { left: -3%; }
+  .arte-relevo .linea { stroke-width: 13; }
   .escenario picture { aspect-ratio: 606 / 360; width: 100%; max-width: 560px; justify-self: center; }
   .portada-texto { padding-left: 4px; }
 }
@@ -237,7 +240,7 @@ html.menu-abierto { overflow: hidden; }
 .tirantes { stroke: var(--naranja); stroke-width: 2; opacity: calc((var(--p) - 0.35) * 2.2); }
 .cable { fill: none; stroke: var(--naranja); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: clamp(0, calc(1.12 - var(--p) * 1.9), 1); }
 .cable--piso { stroke-width: 9; }
-.puente-nota { position: absolute; z-index: 3; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-size: 1rem; padding-inline: 70px; }
+.puente-nota { position: absolute; z-index: 3; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-size: 1rem; padding-inline: 50px; text-wrap: balance; }
 .feria-pie { position: relative; background: linear-gradient(180deg, var(--noche), var(--azul)); }
 .feria-datos { display: grid; gap: 54px; padding-block: 56px clamp(110px, 11vw, 170px); }
 .feria-foto { position: relative; }
@@ -395,8 +398,8 @@ html.menu-abierto { overflow: hidden; }
 .video { position: relative; align-self: start; }
 .video video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 28px; background: var(--noche); }
 .video figcaption { margin-top: 12px; font-weight: 600; }
-.ver { position: absolute; left: 50%; bottom: 74px; width: 92px; height: 92px; margin-left: -46px; border-radius: 50%; background: var(--naranja); color: var(--azul); display: grid; place-content: center; transition: transform 0.4s var(--curva); }
-.ver svg { width: 40px; height: 40px; fill: currentColor; }
+.ver { position: absolute; left: 40%; bottom: 54px; width: 20%; min-width: 48px; aspect-ratio: 1; border-radius: 50%; background: var(--naranja); color: var(--azul); display: grid; place-content: center; transition: transform 0.4s var(--curva); }
+.ver svg { width: 30px; height: 30px; fill: currentColor; }
 .ver:hover { transform: scale(1.1); }
 .suena .ver, .no-js .ver { display: none; }
 @media (max-width: 899px) { .video { max-width: 400px; } .video:nth-of-type(2) { justify-self: end; } .video { width: 88%; } }
@@ -448,3 +451,15 @@ details p { padding: 0 50px 26px 0; color: var(--texto); max-width: 60ch; font-s
 .wa-float { position: fixed; z-index: 90; right: 18px; bottom: 18px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-content: center; background: #25d366; color: #fff; box-shadow: 0 10px 30px -6px rgba(8, 28, 43, 0.7); transition: transform 0.3s var(--curva); }
 .wa-float:hover { transform: scale(1.08); }
 .menu-abierto .wa-float { display: none; }
+
+/* Celulares muy angostos */
+@media (max-width: 359px) {
+  .t-1 { font-size: 2.3rem; }
+  .boton { padding-inline: 20px; }
+  .puente-nota { font-size: 0.9rem; padding-inline: 34px; bottom: 8px; }
+  .informe { padding: 16px 18px; }
+  .informe p { font-size: 1rem; }
+  .informe li { font-size: 0.9rem; }
+}
+.solo-movil { display: none !important; }
+@media (max-width: 899px) { .solo-movil { display: block !important; } .solo-ancho { display: none !important; } }

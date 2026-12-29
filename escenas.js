@@ -107,8 +107,9 @@ document.querySelectorAll('[data-salon]').forEach((l) => {
     pares = []; const usados = new Set(), orden = [...G].sort(() => Math.random() - 0.5);
     for (const a of orden) {
       if (usados.has(a)) continue;
-      const b = orden.filter((q) => q.g !== a.g && !usados.has(q)).map((q) => [Math.hypot(q.x - a.x, q.y - a.y), q]).filter(([d]) => d > s * 8 && d < s * 26).sort((q, w) => q[0] - w[0])[Math.floor(Math.random() * 3)]?.[1];
-      if (b) { usados.add(a); usados.add(b); const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, h = (Math.random() - 0.5) * 0.7; pares.push({ a, b, cx: mx - (b.y - a.y) * h, cy: my + (b.x - a.x) * h }); }
+      const libre = (q) => ![0.25, 0.5, 0.75].some((t) => dentro(zs, mezcla(a.x, q.x, t), mezcla(a.y, q.y, t)));
+      const b = orden.filter((q) => q.g !== a.g && !usados.has(q) && libre(q)).map((q) => [Math.hypot(q.x - a.x, q.y - a.y), q]).filter(([d]) => d > s * 8 && d < s * 26).sort((q, w) => q[0] - w[0])[Math.floor(Math.random() * 3)]?.[1];
+      if (b) { usados.add(a); usados.add(b); const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, h = (Math.random() - 0.5) * 0.4; pares.push({ a, b, cx: mx - (b.y - a.y) * h, cy: my + (b.x - a.x) * h }); }
       if (pares.length >= G.length * 0.36) break;
     }
   };
@@ -209,10 +210,10 @@ const hilo = (() => {
     const f = 410 / ancho, x0 = r0.left - m.left + arte.x + arte.an * (arte.espejo ? 1 - f : f), y0 = r0.top - m.top + arte.y + arte.al;
     /* las torres del puente: su dibujo se recorta según la pantalla */
     main.querySelectorAll('[data-torre]').forEach((e) => { const r = e.parentElement.getBoundingClientRect(), k = Math.max(r.width / 1600, r.height / 560), [tx, ty] = e.dataset.torre.split(',').map(Number); e.style.cssText = `left:${(r.width - 1600 * k) / 2 + tx * k}px;top:${r.height - (560 - ty) * k}px`; });
-    let P = [...main.querySelectorAll('.paso')].map((e, i) => { const r = e.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, i, corte: 'corte' in e.dataset, salta: 'salta' in e.dataset, fin: 'fin' in e.dataset, claro: !!e.closest('.quien') }; });
+    let P = [...main.querySelectorAll('.paso')].filter((e) => e.getClientRects().length).map((e, i) => { const r = e.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, i, corte: 'corte' in e.dataset, salta: 'salta' in e.dataset, fin: 'fin' in e.dataset, claro: !!e.closest('.quien') }; });
     /* la sección fija se mide por su caja completa, no por donde esté pegada */
     P.sort((a, b) => (a.fin - b.fin) || (Math.abs(a.y - b.y) < 2 ? a.i - b.i : a.y - b.y));
-    P = [{ x: x0, y: y0 - 2 }, { x: x0, y: y0 + 40 }, ...P];
+    P = [{ x: x0, y: y0 - 2 }, ...(corre ? [{ x: x0 - 16, y: y0 + 12 }, { x: m.width * 0.026, y: y0 + 62 }] : [{ x: x0 - 46, y: y0 + 62 }]), ...P];
     svg.replaceChildren(); S = []; alto = m.height;
     svg.setAttribute('viewBox', `0 0 ${n1(m.width)} ${n1(m.height)}`); svg.setAttribute('preserveAspectRatio', 'none');
     let grupo = [];
