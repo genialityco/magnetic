@@ -363,7 +363,7 @@ html.menu-abierto { overflow: hidden; }
 }
 
 /* PARA QUIÉN */
-.quien { background: linear-gradient(165deg, var(--naranja), #fdb75a 60%, var(--alba)); color: var(--azul); padding-block: clamp(100px, 10vw, 160px) clamp(100px, 10vw, 160px); }
+.quien { background: linear-gradient(180deg, var(--naranja), transparent 160px), linear-gradient(165deg, var(--naranja), #fdb75a 60%, var(--alba)); color: var(--azul); padding-block: clamp(100px, 10vw, 160px) clamp(100px, 10vw, 160px); }
 .quien > .borde { color: var(--naranja); }
 .quien h2 { max-width: 11em; }
 .quien-lista { margin-top: clamp(30px, 4vw, 60px); }
