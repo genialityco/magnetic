@@ -46,7 +46,7 @@ document.querySelectorAll('a.boton').forEach((b) => b.addEventListener('click', 
 }));
 document.querySelectorAll('[data-social]').forEach((a) => a.addEventListener('click', () => medir('social_click', { platform: a.dataset.social, location: a.id === 'wa-float' ? 'floating_button' : lugar(a), link_url: a.href })));
 document.querySelectorAll('details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) medir('faq_open', { question: d.querySelector('summary').textContent.trim() }); }));
-const titulos = { problema: 'El punto de partida', casos: 'Casos', solucion: 'Cómo se vive', formas: 'Formas de encontrarse', whatsapp: 'En WhatsApp', roles: 'Para quién', videos: 'Videos', faq: 'Preguntas', final: 'Hablemos' };
+const titulos = { problema: 'El punto de partida', casos: 'Casos', solucion: 'Cómo funciona', formas: 'Formas de encontrarse', whatsapp: 'En WhatsApp', roles: 'Para quién', videos: 'Videos', faq: 'Preguntas', final: 'Hablemos' };
 const mira = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) {
   const id = e.target.id; mira.unobserve(e.target); medir('section_view', { section_id: id });
   if (titulos[id]) medir('page_view', { page_path: `/#${id}`, page_title: `Magnetic · ${titulos[id]}`, page_location: `${location.origin}/#${id}` });
