@@ -163,7 +163,7 @@ html.menu-abierto { overflow: hidden; }
   .portada h1 { max-width: 12.4em; }
   .escenario { align-self: end; justify-self: center; height: 100%; max-height: 56vh; aspect-ratio: 900 / 360; max-width: 100%; }
   .escenario picture { position: absolute; inset: 0; }
-  .portada-texto { position: absolute; left: 36%; width: 37%; top: 27%; }
+  .portada-texto { position: absolute; left: 37.8%; width: 37%; top: 27%; }
   .espejo .portada-texto { left: 27%; }
   .portada .t-guia { font-size: clamp(1.05rem, 1.32vw, 1.36rem); }
 }
