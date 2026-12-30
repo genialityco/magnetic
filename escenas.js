@@ -83,11 +83,13 @@ acomodar(); estrecho.addEventListener('change', acomodar);
   });
   const pedida = Number(new URLSearchParams(location.search).get('semilla')) || undefined;
   zona.addEventListener('arte-lista', (e) => { zona.classList.toggle('espejo', e.detail.espejo); hilo.medir(); });
-  arteVivo(zona.querySelector('.arte-lienzo'), {
+  const arte = arteVivo(zona.querySelector('.arte-lienzo'), {
     zona, escenario: zona.querySelector('[data-arte-escena]'), imagen: zona.querySelector('[data-arte-escena] img'), relevo: document.querySelector('[data-arte-relevo]'),
     despejar: [...document.querySelectorAll('[data-cabeza] a, [data-cabeza] button'), ...zona.querySelectorAll('[data-despejar]')], figuras: [2, 2, 7], entrada: 'lados', semilla: pedida,
   });
   window.arteListo = true;
+  /* al girar una tableta cambia la ilustración: se espera a que llegue y se arma de nuevo */
+  estrecho.addEventListener('change', () => setTimeout(() => { const i = zona.querySelector('[data-arte-escena] img'); i.decode().catch(() => {}).then(() => arte.repetir(pedida)); }, 300));
 }
 
 /* 2. EL SALÓN, visto desde arriba: cada quien con los suyos. Al bajar, los hilos presentan a quienes no se conocían. */
